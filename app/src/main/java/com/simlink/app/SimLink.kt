@@ -3,7 +3,6 @@ package com.simlink.app
 import android.Manifest
 import android.app.*
 import android.content.*
-import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.media.AudioManager
@@ -425,10 +424,38 @@ class BridgeService : Service() {
                     updateCmd(id, if (ended) "done" else "error", if (ended) "Rejected/Ended" else "Failed to end")
                 }
                 "dial" -> {
-                    val callIntent = Intent(Intent.ACTION_CALL, Uri.parse("tel:${Uri.encode(target)}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(callIntent)
-                    updateCmd(id, "done", "Dialing $target")
+                    val uri = Uri.parse("tel:${Uri.encode(target)}")
+                    var dialed = false
+                    var errDetail = ""
+                    try {
+                        val tm = getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+                        val extras = Bundle()
+                        try {
+                            val accounts = tm.callCapablePhoneAccounts
+                            if (accounts.size >= simSlot && simSlot >= 1) {
+                                extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, accounts[simSlot - 1])
+                            }
+                        } catch (_: Exception) {}
+                        tm.placeCall(uri, extras)
+                        dialed = true
+                    } catch (e: Exception) {
+                        errDetail = e.message ?: ""
+                    }
+                    if (!dialed) {
+                        try {
+                            val callIntent = Intent(Intent.ACTION_CALL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(callIntent)
+                            dialed = true
+                        } catch (e: Exception) {
+                            errDetail = "$errDetail | ${e.message}"
+                        }
+                    }
+                    if (!dialed && cachedRooted) {
+                        val (ok, out) = RootShell.run("am start -a android.intent.action.CALL -d \"tel:$target\"")
+                        dialed = ok
+                        errDetail = out
+                    }
+                    updateCmd(id, if (dialed) "done" else "error", if (dialed) "Dialing $target (SIM $simSlot)" else "Dial failed: $errDetail")
                 }
                 "audio_speaker" -> {
                     val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -519,6 +546,22 @@ class BridgeService : Service() {
         }
     }
 
+    private fun toLatinDigits(s: String): String {
+        val fa = "۰۱۲۳۴۵۶۷۸۹"
+        val ar = "٠١٢٣٤٥٦٧٨٩"
+        val sb = StringBuilder(s.length)
+        for (ch in s) {
+            val fi = fa.indexOf(ch)
+            val ai = ar.indexOf(ch)
+            when {
+                fi >= 0 -> sb.append(('0' + fi))
+                ai >= 0 -> sb.append(('0' + ai))
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
     private fun syncContacts(cmdId: String) {
         val arr = JSONArray()
         val seen = HashSet<String>()
@@ -533,9 +576,10 @@ class BridgeService : Service() {
         cursor?.use {
             val nameIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
             val numIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-            while (it.moveToNext() && arr.length() < 500) {
+            while (it.moveToNext() && arr.length() < 2500) {
                 val name = it.getString(nameIdx)?.trim() ?: continue
-                val num = it.getString(numIdx)?.replace(Regex("[\\s\\-()]"), "") ?: continue
+                val rawNum = it.getString(numIdx) ?: continue
+                val num = toLatinDigits(rawNum).replace(Regex("[^\\d+]"), "")
                 if (num.length >= 4 && seen.add("$name|$num")) {
                     arr.put(JSONObject().put("n", name).put("p", num))
                 }
@@ -640,7 +684,7 @@ class MainActivity : AppCompatActivity() {
         scroll.addView(root)
 
         val title = TextView(this).apply {
-            text = "SimLink v3.0 — دروازه سیم‌کارت"
+            text = "SimLink v3.1 — دروازه سیم‌کارت"
             textSize = 22f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -722,7 +766,7 @@ class MainActivity : AppCompatActivity() {
                 return@btn
             }
             ContextCompat.startForegroundService(this, Intent(this, BridgeService::class.java))
-            statusTv.text = "سرویس SimLink v3.0 با موفقیت فعال شد! ✅"
+            statusTv.text = "سرویس SimLink v3.1 با موفقیت فعال شد! ✅"
         }
 
         btn("۳. غیرفعال کردن محدودیت باتری (پیشنهادی)", "#64748B") {
