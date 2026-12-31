@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SimLink" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SimLink</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #3b82f6; --green: #22c55e; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px 90px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .header h2 { margin: 0; font-size: 20px; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    input, textarea, select { width: 100%; background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 14px; }
+    button { background: var(--accent); color: white; border: none; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; margin-top: 0; }
+    .tabs { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; display: flex; border-top: 1px solid #334155; padding-bottom: env(safe-area-inset-bottom); }
+    .tab { flex: 1; text-align: center; padding: 12px 4px; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .tab.active { color: var(--accent); font-weight: bold; }
+    .badge { display: inline-block; background: #334155; padding: 2px 8px; border-radius: 99px; font-size: 11px; margin-left: 6px; }
+    .ring-banner { background: linear-gradient(135deg, #14532d, #1e293b); border: 1px solid var(--green); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; }
+    .row > button { flex: 1; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>📱 SimLink</h2>
+    <button class="btn-sm" onclick="document.getElementById('settingsCard').classList.toggle('hidden')">تنظیمات</button>
+  </div>
+
+  <div id="settingsCard" class="card hidden">
+    <div style="font-weight:bold">اتصال به درگاه SimLink</div>
+    <input id="cfgUrl" placeholder="Supabase URL" />
+    <input id="cfgKey" placeholder="Supabase Anon Key" />
+    <input id="cfgPin" type="password" placeholder="SimLink PIN" />
+    <button onclick="saveCfg()" style="width:100%">ذخیره و اتصال</button>
+  </div>
+
+  <div id="ringBanner" class="ring-banner hidden">
+    <div style="font-weight:bold; font-size:16px">📞 تماس ورودی در حال زنگ خوردن!</div>
+    <div id="ringNumber" style="margin:6px 0; font-size:15px"></div>
+    <div class="row">
+      <button class="btn-green" onclick="sendCmd('answer_call', 1, '', '')">پاسخ</button>
+      <button class="btn-red" onclick="sendCmd('reject_call', 1, '', '')">رد تماس</button>
+    </div>
+  </div>
+
+  <div id="tab-sms">
+    <div class="card">
+      <div style="font-weight:bold">ارسال پیامک جدید</div>
+      <select id="smsSim">
+        <option value="1">سیم‌کارت ۱</option>
+        <option value="2">سیم‌کارت ۲</option>
+      </select>
+      <input id="smsTo" placeholder="شماره گیرنده" type="tel" />
+      <textarea id="smsBody" rows="2" placeholder="متن پیامک..."></textarea>
+      <button onclick="sendSms()" style="width:100%">ارسال پیامک</button>
+    </div>
+    <div id="smsList"></div>
+  </div>
+
+  <div id="tab-calls" class="hidden">
+    <div class="card">
+      <div style="font-weight:bold">شماره‌گیری با گوشی اندروید</div>
+      <input id="dialNum" placeholder="شماره تماس..." type="tel" />
+      <button class="btn-green" onclick="dialOut()" style="width:100%">برقراری تماس</button>
+    </div>
+    <div id="callList"></div>
+  </div>
+
+  <div id="tab-ussd" class="hidden">
+    <div class="card">
+      <div style="font-weight:bold">اجرای کد دستوری (USSD)</div>
+      <select id="ussdSim">
+        <option value="1">سیم‌کارت ۱</option>
+        <option value="2">سیم‌کارت ۲</option>
+      </select>
+      <input id="ussdCode" placeholder="مثلاً *100#" dir="ltr" />
+      <div class="row">
+        <button onclick="runUssd()">اجرا</button>
+        <button onclick="quickUssd('*100#')" style="background:#334155">*100#</button>
+        <button onclick="quickUssd('*140*11#')" style="background:#334155">*140*11#</button>
+      </div>
+    </div>
+    <div id="ussdList"></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('sms', this)">💬 پیامک‌ها</div>
+    <div class="tab" onclick="switchTab('calls', this)">📞 تماس‌ها</div>
+    <div class="tab" onclick="switchTab('ussd', this)">#️⃣ USSD</div>
+  </div>
+
+<script>
+  function getCfg() {
+    return {
+      url: (localStorage.getItem('sl_url') || '').replace(/\/$/, ''),
+      key: localStorage.getItem('sl_key') || '',
+      pin: localStorage.getItem('sl_pin') || ''
+    };
+  }
+  function saveCfg() {
+    localStorage.setItem('sl_url', document.getElementById('cfgUrl').value.trim());
+    localStorage.setItem('sl_key', document.getElementById('cfgKey').value.trim());
+    localStorage.setItem('sl_pin', document.getElementById('cfgPin').value.trim());
+    document.getElementById('settingsCard').classList.add('hidden');
+    refreshData();
+  }
+  function switchTab(name, el) {
+    ['sms', 'calls', 'ussd'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  async function rpc(fn, body) {
+    const c = getCfg();
+    if (!c.url || !c.key || c.pin.length < 4) return null;
+    const res = await fetch(`${c.url}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { 'apikey': c.key, 'Authorization': `Bearer ${c.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return res.ok ? await res.json() : null;
+  }
+  async function sendCmd(action, sim, target, body) {
+    const c = getCfg();
+    await rpc('add_command', { p_pin: c.pin, p_action: action, p_sim_slot: parseInt(sim), p_target: target, p_body: body });
+    alert('دستور به SimLink ارسال شد');
+    refreshData();
+  }
+  function sendSms() {
+    const to = document.getElementById('smsTo').value.trim(), body = document.getElementById('smsBody').value.trim();
+    if (!to || !body) return alert('شماره و متن را وارد کنید');
+    sendCmd('send_sms', document.getElementById('smsSim').value, to, body);
+    document.getElementById('smsBody').value = '';
+  }
+  function dialOut() {
+    const num = document.getElementById('dialNum').value.trim();
+    if (num) sendCmd('dial', 1, num, '');
+  }
+  function quickUssd(code) { document.getElementById('ussdCode').value = code; runUssd(); }
+  function runUssd() {
+    const code = document.getElementById('ussdCode').value.trim();
+    if (code) sendCmd('ussd', document.getElementById('ussdSim').value, code, '');
+  }
+  function esc(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  async function refreshData() {
+    const c = getCfg();
+    if (!c.url || !c.key || c.pin.length < 4) { document.getElementById('settingsCard').classList.remove('hidden'); return; }
+    const events = await rpc('get_events', { p_pin: c.pin, p_limit: 50 });
+    if (!events) return;
+
+    const latestCall = events.find(e => e.type.startsWith('call_'));
+    const banner = document.getElementById('ringBanner');
+    if (latestCall && latestCall.type === 'call_ringing' && (Date.now() - new Date(latestCall.created_at).getTime()) < 40000) {
+      document.getElementById('ringNumber').textContent = latestCall.phone_number;
+      banner.classList.remove('hidden');
+    } else banner.classList.add('hidden');
+
+    document.getElementById('smsList').innerHTML = events.filter(e => e.type === 'sms_in' || e.type === 'sms_out').map(e => `
+      <div class="card">
+        <div><span class="badge">${e.type === 'sms_in' ? 'دریافتی' : 'ارسالی'} · SIM ${e.sim_slot}</span><strong>${esc(e.phone_number)}</strong></div>
+        <div style="margin-top:6px; white-space:pre-wrap">${esc(e.body)}</div>
+        <div class="muted" style="margin-top:6px">${new Date(e.created_at).toLocaleString('fa-IR')}</div>
+      </div>`).join('') || '<div class="muted">هنوز پیامکی ثبت نشده</div>';
+
+    document.getElementById('callList').innerHTML = events.filter(e => e.type.startsWith('call_')).map(e => `
+      <div class="card"><strong>${esc(e.phone_number)}</strong><div style="margin-top:4px">${esc(e.body)}</div>
+      <div class="muted" style="margin-top:4px">${new Date(e.created_at).toLocaleString('fa-IR')}</div></div>`).join('') || '<div class="muted">هنوز تماسی ثبت نشده</div>';
+
+    document.getElementById('ussdList').innerHTML = events.filter(e => e.type === 'ussd_result').map(e => `
+      <div class="card"><span class="badge">SIM ${e.sim_slot} · ${esc(e.phone_number)}</span>
+      <div style="margin-top:6px; white-space:pre-wrap">${esc(e.body)}</div>
+      <div class="muted" style="margin-top:4px">${new Date(e.created_at).toLocaleString('fa-IR')}</div></div>`).join('') || '<div class="muted">نتیجه USSD اینجا نمایش داده می‌شود</div>';
+  }
+  window.onload = () => {
+    const c = getCfg();
+    document.getElementById('cfgUrl').value = c.url;
+    document.getElementById('cfgKey').value = c.key;
+    document.getElementById('cfgPin').value = c.pin;
+    refreshData();
+    setInterval(refreshData, 2500);
+  };
+</script>
+</body>
+</html>
