@@ -43,7 +43,7 @@
     nav button.active { color:var(--accent); font-weight:700; }
     .hide { display:none !important; }
     pre.shell-out { background:#020617; color:#A7F3D0; padding:10px; border-radius:10px; font-size:12px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; direction:ltr; text-align:left; border:1px solid #334155; max-height:220px; }
-    .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#10B981; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; z-index:99; display:none; }
+    .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#10B981; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; z-index:99; display:none; max-width:90vw; text-align:center; }
   </style>
 </head>
 <body>
@@ -254,7 +254,7 @@
     t.textContent = msg;
     t.style.background = err ? '#EF4444' : '#10B981';
     t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2600);
+    setTimeout(() => t.style.display = 'none', 3200);
   }
 
   function go(tab) {
@@ -285,14 +285,16 @@
 
   async function rpc(fn, params) {
     const c = cfg();
-    if (!c.url || !c.key || !c.pin) return null;
+    if (!c.url || !c.key || !c.pin) throw new Error('تنظیمات URL، کلید و پین کامل نیست');
     const r = await fetch(`${c.url}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers: { 'apikey': c.key, 'Authorization': `Bearer ${c.key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(params)
     });
-    if (!r.ok) throw new Error(await r.text());
-    return r.json();
+    const txt = await r.text();
+    if (!r.ok) throw new Error(txt || ('HTTP ' + r.status));
+    if (!txt) return null;
+    try { return JSON.parse(txt); } catch { return txt; }
   }
 
   function normPhone(p) {
@@ -338,9 +340,11 @@
   async function sendCmd(action, sim, target, body) {
     try {
       await rpc('add_command', { p_pin: cfg().pin, p_action: action, p_sim: sim, p_target: target, p_body: body });
-      toast('دستور ارسال شد');
+      toast('دستور ارسال شد ✅');
       setTimeout(refreshCommands, 1800);
-    } catch (e) { toast('خطا در ارسال دستور', true); }
+    } catch (e) {
+      toast('خطا: ' + (e.message || e), true);
+    }
   }
 
   function pingDevice() { sendCmd('ping', 1, '', ''); }
@@ -437,7 +441,6 @@
     const q = ($('smsSearch').value || '').trim().toLowerCase();
     const hideSpam = cfg().spam;
 
-    // Active Call Banner
     const latestCall = lastEvents.find(e => e.type.startsWith('call_') && e.type !== 'call_history');
     if (latestCall && (latestCall.type === 'call_ringing' || latestCall.type === 'call_answered') && (Date.now() - new Date(latestCall.created_at).getTime()) < 600000) {
       $('activeCallBanner').classList.remove('hide');
@@ -446,7 +449,6 @@
       $('activeCallBanner').classList.add('hide');
     }
 
-    // SMS
     const smsEvents = lastEvents.filter(e => {
       if (e.type !== 'sms_in' && e.type !== 'sms_out') return false;
       const isSpam = /لغو\s*[1۱]{2}/.test(e.body || '');
@@ -491,7 +493,6 @@
     }
     renderChat();
 
-    // Calls
     const calls = lastEvents.filter(e => e.type.startsWith('call_'));
     $('callList').innerHTML = calls.map(e => `<div class="card">
       <div class="item-head">
@@ -501,7 +502,6 @@
       <div class="item-body">${esc(e.body)}</div>
     </div>`).join('') || '<div class="card">تماسی ثبت نشده است</div>';
 
-    // USSD
     const ussds = lastEvents.filter(e => e.type === 'ussd_result');
     if (ussds.length) {
       $('ussdLatest').classList.remove('hide');
