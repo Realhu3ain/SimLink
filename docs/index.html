@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0F172A" />
-  <title>SimLink v3.0 — کنترل از راه دور سیم‌کارت</title>
+  <title>SimLink v3.1 — کنترل از راه دور سیم‌کارت</title>
   <style>
     :root { --bg:#0F172A; --card:#1E293B; --card2:#263348; --accent:#3B82F6; --green:#10B981; --red:#EF4444; --amber:#F59E0B; --purple:#8B5CF6; --text:#F8FAFC; --muted:#94A3B8; }
     * { box-sizing:border-box; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color:transparent; }
@@ -50,7 +50,7 @@
 <div id="toast" class="toast"></div>
 <header>
   <div class="head-top">
-    <h1>📱 SimLink v3.0</h1>
+    <h1>📱 SimLink v3.1</h1>
     <button class="btn btn-sm btn-gray" onclick="pingDevice()">🔄 پینگ</button>
   </div>
   <div class="status-bar" id="statusBar">
@@ -58,8 +58,8 @@
     <span class="pill" id="batPill">🔋 --%</span>
     <span class="pill" id="sim1Pill">SIM1: --</span>
     <span class="pill" id="sim2Pill">SIM2: --</span>
+    <span class="pill" id="contactsPill">👥 0 مخاطب</span>
     <span class="pill" id="rootPill">🔒 بدون روت</span>
-    <span class="pill" id="verPill">Android --</span>
   </div>
 </header>
 
@@ -116,6 +116,7 @@
   <section id="tab-calls" class="hide">
     <div class="card">
       <label>شماره‌گیری از راه دور (از گوشی اندروید)</label>
+      <select id="dialSim"><option value="1">سیم‌کارت ۱</option><option value="2">سیم‌کارت ۲</option></select>
       <input id="dialNum" type="tel" placeholder="0912..." />
       <div class="grid2">
         <button class="btn btn-blue" onclick="doDial()">📞 شماره‌گیری</button>
@@ -224,6 +225,7 @@
         <button class="btn btn-blue" onclick="sendCmd('sync_contacts',1,'','')">👥 همگام‌سازی مخاطبین</button>
         <button class="btn btn-purple" onclick="sendCmd('sync_history',1,'','')">🔄 پیام/تماس قبلی</button>
       </div>
+      <div id="lastCmdBox" style="font-size:12px;color:#94A3B8;margin-top:10px"></div>
     </div>
   </section>
 </div>
@@ -239,7 +241,7 @@
 <script>
   const $ = id => document.getElementById(id);
   let smsMode = 'chat', openPeer = null, contactsMap = {}, lastEvents = [], lastState = null;
-  let speakerOn = false, muteOn = false;
+  let speakerOn = false, muteOn = false, lastSeenCmdKey = '';
 
   const cfg = () => ({
     url: (localStorage.getItem('sl_url') || '').replace(/\/+$/, ''),
@@ -297,8 +299,12 @@
     try { return JSON.parse(txt); } catch { return txt; }
   }
 
+  function toLatinDigits(s) {
+    return (s || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  }
+
   function normPhone(p) {
-    let s = (p || '').replace(/[^\d+]/g, '');
+    let s = toLatinDigits(p).replace(/[^\d+]/g, '');
     if (s.startsWith('+98')) s = '0' + s.slice(3);
     else if (s.startsWith('0098')) s = '0' + s.slice(4);
     else if (s.startsWith('98') && s.length >= 12) s = '0' + s.slice(2);
@@ -307,7 +313,7 @@
 
   function contactName(p) {
     const n = normPhone(p);
-    return contactsMap[n] || contactsMap[n.slice(-10)] || p || 'ناشناس';
+    return contactsMap[n] || (n.length >= 10 ? contactsMap[n.slice(-10)] : null) || p || 'ناشناس';
   }
 
   function esc(s) {
@@ -319,7 +325,7 @@
   }
 
   function extractOtp(text) {
-    const t = (text || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    const t = toLatinDigits(text);
     if (!/(کد|رمز|تایید|تأیید|ورود|بانک|otp|code|pass|pin)/i.test(t)) return null;
     const m = t.match(/\b\d{4,8}\b/);
     return m ? m[0] : null;
@@ -363,7 +369,7 @@
   function doDial() {
     const num = $('dialNum').value.trim();
     if (!num) return toast('شماره را وارد کنید', true);
-    sendCmd('dial', 1, num, '');
+    sendCmd('dial', +$('dialSim').value, num, '');
   }
   function divertCall(sim, enable) {
     const num = cfg().mynum;
@@ -424,16 +430,21 @@
     $('sim1Pill').textContent = 'SIM1: ' + (st.sim1_carrier || '--');
     $('sim2Pill').textContent = 'SIM2: ' + (st.sim2_carrier || '--');
     $('rootPill').textContent = st.is_rooted ? '🔓 Root فعال' : '🔒 بدون روت';
-    $('verPill').textContent = st.android_ver || 'Android --';
+
+    const list = st.contacts || [];
+    $('contactsPill').textContent = `👥 ${list.length} مخاطب`;
 
     $('rootStatusBanner').innerHTML = st.is_rooted
-      ? `<div style="color:#10B981;font-weight:700">🔓 دسترسی روت (Magisk) روی گوشی اندروید فعال است!</div><div style="font-size:12px;color:#94A3B8;margin-top:4px">وای‌فای: ${st.wifi_on?'روشن':'خاموش'} | دیتا: ${st.data_on?'روشن':'خاموش'} | هواپیما: ${st.airplane_on?'روشن':'خاموش'}</div>`
-      : `<div style="color:#F59E0B;font-weight:700">🔒 گوشی هنوز روت نشده است</div><div style="font-size:12px;color:#94A3B8;margin-top:4px">هر زمان با Magisk روت کنید و اپ SimLink را باز کنید، این دکمه‌ها خودکار کار می‌کنند.</div>`;
+      ? `<div style="color:#10B981;font-weight:700">🔓 دسترسی روت (Magisk) فعال است! (${esc(st.android_ver)})</div><div style="font-size:12px;color:#94A3B8;margin-top:4px">وای‌فای: ${st.wifi_on?'روشن':'خاموش'} | دیتا: ${st.data_on?'روشن':'خاموش'} | هواپیما: ${st.airplane_on?'روشن':'خاموش'}</div>`
+      : `<div style="color:#F59E0B;font-weight:700">🔒 گوشی هنوز روت نشده (${esc(st.android_ver)})</div><div style="font-size:12px;color:#94A3B8;margin-top:4px">هر زمان با Magisk روت کنید، دکمه‌های زیر خودکار فعال می‌شوند.</div>`;
 
     contactsMap = {};
-    (st.contacts || []).forEach(c => {
+    list.forEach(c => {
       const np = normPhone(c.p);
-      if (np) { contactsMap[np] = c.n; contactsMap[np.slice(-10)] = c.n; }
+      if (np) {
+        contactsMap[np] = c.n;
+        if (np.length >= 10) contactsMap[np.slice(-10)] = c.n;
+      }
     });
   }
 
@@ -517,6 +528,14 @@
     try {
       const cmds = await rpc('get_commands', { p_pin: cfg().pin, p_limit: 10 });
       if (!cmds || !cmds.length) return;
+      const latest = cmds[0];
+      $('lastCmdBox').textContent = `آخرین دستور: ${latest.action} | وضعیت: ${latest.status} | نتیجه: ${latest.result || '-'}`;
+      const key = `${latest.id}:${latest.status}`;
+      if (lastSeenCmdKey && key !== lastSeenCmdKey && (latest.status === 'done' || latest.status === 'error')) {
+        toast(`${latest.action}: ${latest.result || latest.status}`, latest.status === 'error');
+      }
+      lastSeenCmdKey = key;
+
       const lastShell = cmds.find(c => c.action.startsWith('root_') && c.result);
       if (lastShell) {
         $('shellOut').classList.remove('hide');
