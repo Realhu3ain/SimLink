@@ -2,194 +2,549 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="SimLink" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>SimLink</title>
+  <meta name="theme-color" content="#0F172A" />
+  <title>SimLink v3.0 — کنترل از راه دور سیم‌کارت</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --accent: #3b82f6; --green: #22c55e; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px 90px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .header h2 { margin: 0; font-size: 20px; }
-    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    input, textarea, select { width: 100%; background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 14px; }
-    button { background: var(--accent); color: white; border: none; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-    .btn-green { background: var(--green); }
-    .btn-red { background: var(--red); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; margin-top: 0; }
-    .tabs { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; display: flex; border-top: 1px solid #334155; padding-bottom: env(safe-area-inset-bottom); }
-    .tab { flex: 1; text-align: center; padding: 12px 4px; color: var(--muted); font-size: 13px; cursor: pointer; }
-    .tab.active { color: var(--accent); font-weight: bold; }
-    .badge { display: inline-block; background: #334155; padding: 2px 8px; border-radius: 99px; font-size: 11px; margin-left: 6px; }
-    .ring-banner { background: linear-gradient(135deg, #14532d, #1e293b); border: 1px solid var(--green); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .row { display: flex; gap: 8px; }
-    .row > button { flex: 1; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .hidden { display: none; }
+    :root { --bg:#0F172A; --card:#1E293B; --card2:#263348; --accent:#3B82F6; --green:#10B981; --red:#EF4444; --amber:#F59E0B; --purple:#8B5CF6; --text:#F8FAFC; --muted:#94A3B8; }
+    * { box-sizing:border-box; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:84px; }
+    header { position:sticky; top:0; z-index:20; background:rgba(15,23,42,.95); backdrop-filter:blur(10px); padding:12px 14px 10px; border-bottom:1px solid #334155; }
+    .head-top { display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:17px; }
+    .status-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; font-size:11px; color:var(--muted); }
+    .pill { background:var(--card); padding:4px 9px; border-radius:999px; display:inline-flex; align-items:center; gap:5px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--red); display:inline-block; }
+    .dot.on { background:var(--green); }
+    .wrap { padding:12px; max-width:680px; margin:auto; }
+    .card { background:var(--card); border-radius:14px; padding:13px; margin-bottom:11px; border:1px solid #334155; }
+    .btn { border:0; border-radius:10px; padding:10px 13px; color:#fff; font-weight:600; font-size:13px; cursor:pointer; }
+    .btn-sm { padding:6px 10px; font-size:12px; border-radius:8px; }
+    .btn-blue { background:var(--accent); } .btn-green { background:var(--green); } .btn-red { background:var(--red); } .btn-gray { background:#475569; } .btn-amber { background:var(--amber); color:#000; } .btn-purple { background:var(--purple); }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    input, textarea, select { width:100%; background:#0F172A; color:#fff; border:1px solid #334155; border-radius:10px; padding:10px; font-size:14px; margin-top:6px; margin-bottom:9px; }
+    label { font-size:12px; color:var(--muted); display:block; }
+    .badge { font-size:11px; padding:2px 8px; border-radius:999px; background:#334155; color:#E2E8F0; }
+    .sim1 { background:#1D4ED8; } .sim2 { background:#7C3AED; } .spam-tag { background:#78350F; color:#FDE68A; }
+    .item-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; color:var(--muted); gap:6px; }
+    .item-body { font-size:14px; line-height:1.65; white-space:pre-wrap; word-break:break-word; }
+    .otp-btn { margin-top:8px; background:#065F46; color:#A7F3D0; border:1px solid #10B981; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+    .chat-row { display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer; }
+    .chat-preview { font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:230px; margin-top:4px; }
+    .bubble-in { background:var(--card2); border-radius:12px 12px 12px 2px; padding:10px 12px; margin-bottom:8px; }
+    .bubble-out { background:#1E3A8A; border-radius:12px 12px 2px 12px; padding:10px 12px; margin-bottom:8px; }
+    .call-banner { background:linear-gradient(135deg,#1E3A8A,#7C3AED); border:1px solid #A78BFA; border-radius:14px; padding:14px; margin-bottom:12px; }
+    nav { position:fixed; bottom:0; left:0; right:0; background:rgba(15,23,42,.97); border-top:1px solid #334155; display:flex; padding:6px 2px calc(6px + env(safe-area-inset-bottom)); z-index:20; }
+    nav button { flex:1; background:none; border:0; color:var(--muted); font-size:11px; padding:6px 2px; cursor:pointer; }
+    nav button.active { color:var(--accent); font-weight:700; }
+    .hide { display:none !important; }
+    pre.shell-out { background:#020617; color:#A7F3D0; padding:10px; border-radius:10px; font-size:12px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; direction:ltr; text-align:left; border:1px solid #334155; max-height:220px; }
+    .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#10B981; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; z-index:99; display:none; }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <h2>📱 SimLink</h2>
-    <button class="btn-sm" onclick="document.getElementById('settingsCard').classList.toggle('hidden')">تنظیمات</button>
+<div id="toast" class="toast"></div>
+<header>
+  <div class="head-top">
+    <h1>📱 SimLink v3.0</h1>
+    <button class="btn btn-sm btn-gray" onclick="pingDevice()">🔄 پینگ</button>
   </div>
-
-  <div id="settingsCard" class="card hidden">
-    <div style="font-weight:bold">اتصال به درگاه SimLink</div>
-    <input id="cfgUrl" placeholder="Supabase URL" />
-    <input id="cfgKey" placeholder="Supabase Anon Key" />
-    <input id="cfgPin" type="password" placeholder="SimLink PIN" />
-    <button onclick="saveCfg()" style="width:100%">ذخیره و اتصال</button>
+  <div class="status-bar" id="statusBar">
+    <span class="pill"><span id="dot" class="dot"></span><span id="statusTxt">در انتظار اتصال...</span></span>
+    <span class="pill" id="batPill">🔋 --%</span>
+    <span class="pill" id="sim1Pill">SIM1: --</span>
+    <span class="pill" id="sim2Pill">SIM2: --</span>
+    <span class="pill" id="rootPill">🔒 بدون روت</span>
+    <span class="pill" id="verPill">Android --</span>
   </div>
+</header>
 
-  <div id="ringBanner" class="ring-banner hidden">
-    <div style="font-weight:bold; font-size:16px">📞 تماس ورودی در حال زنگ خوردن!</div>
-    <div id="ringNumber" style="margin:6px 0; font-size:15px"></div>
+<div class="wrap">
+  <div id="activeCallBanner" class="call-banner hide">
+    <div style="font-weight:700;margin-bottom:8px" id="activeCallTitle">📞 تماس فعال</div>
     <div class="row">
-      <button class="btn-green" onclick="sendCmd('answer_call', 1, '', '')">پاسخ</button>
-      <button class="btn-red" onclick="sendCmd('reject_call', 1, '', '')">رد تماس</button>
+      <button class="btn btn-sm btn-green" onclick="sendCmd('answer_call',1,'','')">📞 پاسخ</button>
+      <button class="btn btn-sm btn-red" onclick="sendCmd('reject_call',1,'','')">❌ رد / قطع</button>
+      <button class="btn btn-sm btn-amber" onclick="toggleSpeaker()">🔊 اسپیکر</button>
+      <button class="btn btn-sm btn-gray" onclick="toggleMute()">🔇 میوت</button>
     </div>
   </div>
 
-  <div id="tab-sms">
-    <div class="card">
-      <div style="font-weight:bold">ارسال پیامک جدید</div>
-      <select id="smsSim">
-        <option value="1">سیم‌کارت ۱</option>
-        <option value="2">سیم‌کارت ۲</option>
-      </select>
-      <input id="smsTo" placeholder="شماره گیرنده" type="tel" />
-      <textarea id="smsBody" rows="2" placeholder="متن پیامک..."></textarea>
-      <button onclick="sendSms()" style="width:100%">ارسال پیامک</button>
+  <!-- SMS TAB -->
+  <section id="tab-sms">
+    <div id="smsListMode">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <button class="btn btn-sm btn-blue" onclick="toggleNewSms()">✉️ پیامک جدید</button>
+          <div class="row">
+            <button id="btnModeChat" class="btn btn-sm btn-green" onclick="setSmsMode('chat')">گفتگوها</button>
+            <button id="btnModeFlat" class="btn btn-sm btn-gray" onclick="setSmsMode('flat')">همه</button>
+          </div>
+        </div>
+        <input id="smsSearch" placeholder="🔍 جستجو در نام، شماره یا متن پیامک..." oninput="renderAll()" style="margin:0" />
+        <div id="newSmsBox" class="hide" style="margin-top:10px;border-top:1px solid #334155;padding-top:10px">
+          <select id="smsSim"><option value="1">سیم‌کارت ۱</option><option value="2">سیم‌کارت ۲</option></select>
+          <input id="smsTo" type="tel" placeholder="شماره گیرنده (مثلاً 0912...)" />
+          <textarea id="smsBody" rows="3" placeholder="متن پیامک..."></textarea>
+          <button class="btn btn-green" style="width:100%" onclick="doSendSms()">ارسال پیامک</button>
+        </div>
+      </div>
+      <div id="smsList"></div>
     </div>
-    <div id="smsList"></div>
-  </div>
 
-  <div id="tab-calls" class="hidden">
-    <div class="card">
-      <div style="font-weight:bold">شماره‌گیری با گوشی اندروید</div>
-      <input id="dialNum" placeholder="شماره تماس..." type="tel" />
-      <button class="btn-green" onclick="dialOut()" style="width:100%">برقراری تماس</button>
-    </div>
-    <div id="callList"></div>
-  </div>
-
-  <div id="tab-ussd" class="hidden">
-    <div class="card">
-      <div style="font-weight:bold">اجرای کد دستوری (USSD)</div>
-      <select id="ussdSim">
-        <option value="1">سیم‌کارت ۱</option>
-        <option value="2">سیم‌کارت ۲</option>
-      </select>
-      <input id="ussdCode" placeholder="مثلاً *100#" dir="ltr" />
-      <div class="row">
-        <button onclick="runUssd()">اجرا</button>
-        <button onclick="quickUssd('*100#')" style="background:#334155">*100#</button>
-        <button onclick="quickUssd('*140*11#')" style="background:#334155">*140*11#</button>
+    <div id="smsChatDetail" class="hide">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <button class="btn btn-sm btn-gray" onclick="closeChat()">⬅️ بازگشت</button>
+          <strong id="chatPeerTitle"></strong>
+        </div>
+        <div id="chatMessages" style="max-height:52vh;overflow-y:auto;margin-bottom:10px"></div>
+        <div class="row">
+          <select id="replySim" style="width:110px;margin:0"><option value="1">SIM 1</option><option value="2">SIM 2</option></select>
+          <input id="replyBody" placeholder="پاسخ سریع..." style="flex:1;margin:0" />
+          <button class="btn btn-sm btn-green" onclick="sendChatReply()">ارسال</button>
+        </div>
       </div>
     </div>
-    <div id="ussdList"></div>
-  </div>
+  </section>
 
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('sms', this)">💬 پیامک‌ها</div>
-    <div class="tab" onclick="switchTab('calls', this)">📞 تماس‌ها</div>
-    <div class="tab" onclick="switchTab('ussd', this)">#️⃣ USSD</div>
-  </div>
+  <!-- CALLS TAB -->
+  <section id="tab-calls" class="hide">
+    <div class="card">
+      <label>شماره‌گیری از راه دور (از گوشی اندروید)</label>
+      <input id="dialNum" type="tel" placeholder="0912..." />
+      <div class="grid2">
+        <button class="btn btn-blue" onclick="doDial()">📞 شماره‌گیری</button>
+        <button class="btn btn-amber" onclick="toggleSpeaker()">🔊 اسپیکر</button>
+      </div>
+    </div>
+    <div class="card">
+      <label>دایورت یک‌کلیکی تماس به آیفون (انتقال مکالمه)</label>
+      <div class="grid2" style="margin-top:6px">
+        <button class="btn btn-sm btn-green" onclick="divertCall(1,true)">دایورت SIM 1</button>
+        <button class="btn btn-sm btn-green" onclick="divertCall(2,true)">دایورت SIM 2</button>
+        <button class="btn btn-sm btn-gray" onclick="divertCall(1,false)">لغو دایورت SIM 1</button>
+        <button class="btn btn-sm btn-gray" onclick="divertCall(2,false)">لغو دایورت SIM 2</button>
+      </div>
+    </div>
+    <div id="callList"></div>
+  </section>
+
+  <!-- USSD TAB -->
+  <section id="tab-ussd" class="hide">
+    <div class="card">
+      <label>اجرای کد دستوری USSD (استعلام شارژ / بسته)</label>
+      <select id="ussdSim"><option value="1">سیم‌کارت ۱</option><option value="2">سیم‌کارت ۲</option></select>
+      <input id="ussdCode" placeholder="مثلاً *140# یا *555*1#" dir="ltr" />
+      <button class="btn btn-blue" style="width:100%" onclick="doUssd()">اجرای USSD</button>
+      <div id="ussdLatest" class="card hide" style="background:#0F172A;margin-top:10px;margin-bottom:0"></div>
+    </div>
+    <div id="ussdList"></div>
+  </section>
+
+  <!-- PRO / ROOT TAB -->
+  <section id="tab-pro" class="hide">
+    <div class="card" id="rootStatusBanner"></div>
+
+    <div class="card">
+      <label>کنترل صدای مکالمه (بدون نیاز به روت روی اکثر گوشی‌ها)</label>
+      <div class="grid2" style="margin-top:6px">
+        <button class="btn btn-amber" onclick="toggleSpeaker()">🔊 تغییر اسپیکر</button>
+        <button class="btn btn-gray" onclick="toggleMute()">🔇 میوت میکروفون</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>کنترل سخت‌افزار و آنتن (نیازمند روت Magisk)</label>
+      <div class="grid2" style="margin-top:6px">
+        <button class="btn btn-sm btn-green" onclick="sendCmd('root_data',1,'on','')">📶 دیتا روشن</button>
+        <button class="btn btn-sm btn-red" onclick="sendCmd('root_data',1,'off','')">🚫 دیتا خاموش</button>
+        <button class="btn btn-sm btn-blue" onclick="sendCmd('root_wifi',1,'on','')">📡 وای‌فای روشن</button>
+        <button class="btn btn-sm btn-gray" onclick="sendCmd('root_wifi',1,'off','')">✖️ وای‌فای خاموش</button>
+        <button class="btn btn-sm btn-amber" onclick="sendCmd('root_airplane',1,'on','')">✈️ هواپیما روشن</button>
+        <button class="btn btn-sm btn-green" onclick="sendCmd('root_airplane',1,'off','')">📶 هواپیما خاموش</button>
+        <button class="btn btn-sm btn-purple" onclick="sendCmd('root_hotspot',1,'on','')">🔥 هات‌اسپات روشن</button>
+        <button class="btn btn-sm btn-gray" onclick="sendCmd('root_hotspot',1,'off','')">❄️ هات‌اسپات خاموش</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>تغییر حالت شبکه و سیم‌کارت دیتا (نیازمند روت)</label>
+      <div class="grid3" style="margin-top:6px">
+        <button class="btn btn-sm btn-gray" onclick="sendCmd('root_netmode',1,'2g','')">فقط 2G</button>
+        <button class="btn btn-sm btn-gray" onclick="sendCmd('root_netmode',1,'3g','')">3G / 2G</button>
+        <button class="btn btn-sm btn-blue" onclick="sendCmd('root_netmode',1,'4g','')">4G / 3G / 2G</button>
+        <button class="btn btn-sm btn-purple" onclick="sendCmd('root_netmode',1,'4g_only','')">فقط 4G</button>
+        <button class="btn btn-sm btn-green" onclick="sendCmd('root_netmode',1,'5g','')">5G / 4G</button>
+        <button class="btn btn-sm btn-amber" onclick="sendCmd('root_apn',1,'','')">نمایش APN</button>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <button class="btn btn-sm btn-blue" onclick="sendCmd('root_datasim',1,'','')">دیتا روی SIM 1</button>
+        <button class="btn btn-sm btn-purple" onclick="sendCmd('root_datasim',2,'','')">دیتا روی SIM 2</button>
+        <button class="btn btn-sm btn-green" onclick="sendCmd('root_volte',1,'on','')">VoLTE روشن</button>
+        <button class="btn btn-sm btn-gray" onclick="sendCmd('root_volte',1,'off','')">VoLTE خاموش</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>ترمینال ریموت روت (Remote Root Shell)</label>
+      <input id="shellCmd" placeholder="مثلاً: getprop ro.build.version.release" dir="ltr" />
+      <div class="grid2">
+        <button class="btn btn-purple" onclick="runShell()">▶️ اجرای دستور</button>
+        <button class="btn btn-red" onclick="rebootPhone()">🔄 ریبوت گوشی</button>
+      </div>
+      <pre id="shellOut" class="shell-out hide"></pre>
+    </div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section id="tab-settings" class="hide">
+    <div class="card">
+      <label>Supabase Project URL</label>
+      <input id="cfgUrl" placeholder="https://xyz.supabase.co" dir="ltr" />
+      <label>Supabase Anon Key (شروع با eyJ...)</label>
+      <input id="cfgKey" type="password" placeholder="eyJ..." dir="ltr" />
+      <label>پین مشترک با گوشی اندروید</label>
+      <input id="cfgPin" placeholder="مثلاً 1996" dir="ltr" />
+      <label>شماره آیفون شما (برای دایورت یک‌کلیکی تماس)</label>
+      <input id="cfgMyNum" type="tel" placeholder="0912..." dir="ltr" />
+      <label class="row" style="margin:10px 0;cursor:pointer">
+        <input id="cfgSpamFilter" type="checkbox" style="width:auto;margin:0" />
+        <span>مخفی کردن پیامک‌های تبلیغاتی (دارای لغو11)</span>
+      </label>
+      <button class="btn btn-green" style="width:100%" onclick="saveCfg()">ذخیره و اتصال</button>
+    </div>
+    <div class="card">
+      <label>همگام‌سازی اطلاعات گوشی اندروید</label>
+      <div class="grid2" style="margin-top:6px">
+        <button class="btn btn-blue" onclick="sendCmd('sync_contacts',1,'','')">👥 همگام‌سازی مخاطبین</button>
+        <button class="btn btn-purple" onclick="sendCmd('sync_history',1,'','')">🔄 پیام/تماس قبلی</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button id="nav-sms" class="active" onclick="go('sms')">💬<br>پیامک</button>
+  <button id="nav-calls" onclick="go('calls')">📞<br>تماس</button>
+  <button id="nav-ussd" onclick="go('ussd')">⚡<br>USSD</button>
+  <button id="nav-pro" onclick="go('pro')">🔓<br>روت/حرفه‌ای</button>
+  <button id="nav-settings" onclick="go('settings')">⚙️<br>تنظیمات</button>
+</nav>
 
 <script>
-  function getCfg() {
-    return {
-      url: (localStorage.getItem('sl_url') || '').replace(/\/$/, ''),
-      key: localStorage.getItem('sl_key') || '',
-      pin: localStorage.getItem('sl_pin') || ''
-    };
+  const $ = id => document.getElementById(id);
+  let smsMode = 'chat', openPeer = null, contactsMap = {}, lastEvents = [], lastState = null;
+  let speakerOn = false, muteOn = false;
+
+  const cfg = () => ({
+    url: (localStorage.getItem('sl_url') || '').replace(/\/+$/, ''),
+    key: localStorage.getItem('sl_key') || '',
+    pin: localStorage.getItem('sl_pin') || '',
+    mynum: localStorage.getItem('sl_mynum') || '',
+    spam: localStorage.getItem('sl_spam_filter') === '1'
+  });
+
+  function toast(msg, err) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.style.background = err ? '#EF4444' : '#10B981';
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2600);
   }
+
+  function go(tab) {
+    ['sms','calls','ussd','pro','settings'].forEach(t => {
+      $('tab-' + t).classList.toggle('hide', t !== tab);
+      $('nav-' + t).classList.toggle('active', t === tab);
+    });
+  }
+
+  function loadCfg() {
+    const c = cfg();
+    $('cfgUrl').value = c.url; $('cfgKey').value = c.key;
+    $('cfgPin').value = c.pin; $('cfgMyNum').value = c.mynum;
+    $('cfgSpamFilter').checked = c.spam;
+    if (!c.url || !c.key || !c.pin) go('settings');
+  }
+
   function saveCfg() {
-    localStorage.setItem('sl_url', document.getElementById('cfgUrl').value.trim());
-    localStorage.setItem('sl_key', document.getElementById('cfgKey').value.trim());
-    localStorage.setItem('sl_pin', document.getElementById('cfgPin').value.trim());
-    document.getElementById('settingsCard').classList.add('hidden');
-    refreshData();
+    localStorage.setItem('sl_url', $('cfgUrl').value.trim().replace(/\/+$/, ''));
+    localStorage.setItem('sl_key', $('cfgKey').value.trim());
+    localStorage.setItem('sl_pin', $('cfgPin').value.trim());
+    localStorage.setItem('sl_mynum', $('cfgMyNum').value.trim());
+    localStorage.setItem('sl_spam_filter', $('cfgSpamFilter').checked ? '1' : '0');
+    toast('تنظیمات ذخیره شد');
+    go('sms');
+    refreshAll();
   }
-  function switchTab(name, el) {
-    ['sms', 'calls', 'ussd'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-    document.getElementById('tab-' + name).classList.remove('hidden');
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-  }
-  async function rpc(fn, body) {
-    const c = getCfg();
-    if (!c.url || !c.key || c.pin.length < 4) return null;
-    const res = await fetch(`${c.url}/rest/v1/rpc/${fn}`, {
+
+  async function rpc(fn, params) {
+    const c = cfg();
+    if (!c.url || !c.key || !c.pin) return null;
+    const r = await fetch(`${c.url}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers: { 'apikey': c.key, 'Authorization': `Bearer ${c.key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(params)
     });
-    return res.ok ? await res.json() : null;
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
   }
+
+  function normPhone(p) {
+    let s = (p || '').replace(/[^\d+]/g, '');
+    if (s.startsWith('+98')) s = '0' + s.slice(3);
+    else if (s.startsWith('0098')) s = '0' + s.slice(4);
+    else if (s.startsWith('98') && s.length >= 12) s = '0' + s.slice(2);
+    return s;
+  }
+
+  function contactName(p) {
+    const n = normPhone(p);
+    return contactsMap[n] || contactsMap[n.slice(-10)] || p || 'ناشناس';
+  }
+
+  function esc(s) {
+    return (s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function faTime(iso) {
+    return new Date(iso).toLocaleString('fa-IR', { hour:'2-digit', minute:'2-digit', month:'numeric', day:'numeric' });
+  }
+
+  function extractOtp(text) {
+    const t = (text || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    if (!/(کد|رمز|تایید|تأیید|ورود|بانک|otp|code|pass|pin)/i.test(t)) return null;
+    const m = t.match(/\b\d{4,8}\b/);
+    return m ? m[0] : null;
+  }
+
+  function copyText(txt) {
+    navigator.clipboard.writeText(txt).then(() => toast('کپی شد: ' + txt)).catch(() => toast(txt));
+  }
+
+  function toggleNewSms() { $('newSmsBox').classList.toggle('hide'); }
+  function setSmsMode(m) {
+    smsMode = m;
+    $('btnModeChat').className = 'btn btn-sm ' + (m === 'chat' ? 'btn-green' : 'btn-gray');
+    $('btnModeFlat').className = 'btn btn-sm ' + (m === 'flat' ? 'btn-green' : 'btn-gray');
+    renderAll();
+  }
+
   async function sendCmd(action, sim, target, body) {
-    const c = getCfg();
-    await rpc('add_command', { p_pin: c.pin, p_action: action, p_sim_slot: parseInt(sim), p_target: target, p_body: body });
-    alert('دستور به SimLink ارسال شد');
-    refreshData();
+    try {
+      await rpc('add_command', { p_pin: cfg().pin, p_action: action, p_sim: sim, p_target: target, p_body: body });
+      toast('دستور ارسال شد');
+      setTimeout(refreshCommands, 1800);
+    } catch (e) { toast('خطا در ارسال دستور', true); }
   }
-  function sendSms() {
-    const to = document.getElementById('smsTo').value.trim(), body = document.getElementById('smsBody').value.trim();
-    if (!to || !body) return alert('شماره و متن را وارد کنید');
-    sendCmd('send_sms', document.getElementById('smsSim').value, to, body);
-    document.getElementById('smsBody').value = '';
-  }
-  function dialOut() {
-    const num = document.getElementById('dialNum').value.trim();
-    if (num) sendCmd('dial', 1, num, '');
-  }
-  function quickUssd(code) { document.getElementById('ussdCode').value = code; runUssd(); }
-  function runUssd() {
-    const code = document.getElementById('ussdCode').value.trim();
-    if (code) sendCmd('ussd', document.getElementById('ussdSim').value, code, '');
-  }
-  function esc(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-  async function refreshData() {
-    const c = getCfg();
-    if (!c.url || !c.key || c.pin.length < 4) { document.getElementById('settingsCard').classList.remove('hidden'); return; }
-    const events = await rpc('get_events', { p_pin: c.pin, p_limit: 50 });
-    if (!events) return;
 
-    const latestCall = events.find(e => e.type.startsWith('call_'));
-    const banner = document.getElementById('ringBanner');
-    if (latestCall && latestCall.type === 'call_ringing' && (Date.now() - new Date(latestCall.created_at).getTime()) < 40000) {
-      document.getElementById('ringNumber').textContent = latestCall.phone_number;
-      banner.classList.remove('hidden');
-    } else banner.classList.add('hidden');
-
-    document.getElementById('smsList').innerHTML = events.filter(e => e.type === 'sms_in' || e.type === 'sms_out').map(e => `
-      <div class="card">
-        <div><span class="badge">${e.type === 'sms_in' ? 'دریافتی' : 'ارسالی'} · SIM ${e.sim_slot}</span><strong>${esc(e.phone_number)}</strong></div>
-        <div style="margin-top:6px; white-space:pre-wrap">${esc(e.body)}</div>
-        <div class="muted" style="margin-top:6px">${new Date(e.created_at).toLocaleString('fa-IR')}</div>
-      </div>`).join('') || '<div class="muted">هنوز پیامکی ثبت نشده</div>';
-
-    document.getElementById('callList').innerHTML = events.filter(e => e.type.startsWith('call_')).map(e => `
-      <div class="card"><strong>${esc(e.phone_number)}</strong><div style="margin-top:4px">${esc(e.body)}</div>
-      <div class="muted" style="margin-top:4px">${new Date(e.created_at).toLocaleString('fa-IR')}</div></div>`).join('') || '<div class="muted">هنوز تماسی ثبت نشده</div>';
-
-    document.getElementById('ussdList').innerHTML = events.filter(e => e.type === 'ussd_result').map(e => `
-      <div class="card"><span class="badge">SIM ${e.sim_slot} · ${esc(e.phone_number)}</span>
-      <div style="margin-top:6px; white-space:pre-wrap">${esc(e.body)}</div>
-      <div class="muted" style="margin-top:4px">${new Date(e.created_at).toLocaleString('fa-IR')}</div></div>`).join('') || '<div class="muted">نتیجه USSD اینجا نمایش داده می‌شود</div>';
+  function pingDevice() { sendCmd('ping', 1, '', ''); }
+  function doSendSms() {
+    const to = $('smsTo').value.trim(), body = $('smsBody').value.trim();
+    if (!to || !body) return toast('شماره و متن را وارد کنید', true);
+    sendCmd('send_sms', +$('smsSim').value, to, body);
+    $('smsBody').value = ''; $('newSmsBox').classList.add('hide');
   }
-  window.onload = () => {
-    const c = getCfg();
-    document.getElementById('cfgUrl').value = c.url;
-    document.getElementById('cfgKey').value = c.key;
-    document.getElementById('cfgPin').value = c.pin;
-    refreshData();
-    setInterval(refreshData, 2500);
-  };
+  function sendChatReply() {
+    const body = $('replyBody').value.trim();
+    if (!body || !openPeer) return;
+    sendCmd('send_sms', +$('replySim').value, openPeer, body);
+    $('replyBody').value = '';
+  }
+  function doDial() {
+    const num = $('dialNum').value.trim();
+    if (!num) return toast('شماره را وارد کنید', true);
+    sendCmd('dial', 1, num, '');
+  }
+  function divertCall(sim, enable) {
+    const num = cfg().mynum;
+    if (enable && !num) { go('settings'); return toast('ابتدا شماره آیفون خود را در تنظیمات ذخیره کنید', true); }
+    const code = enable ? `*21*${num}#` : '#21#';
+    sendCmd('ussd', sim, code, '');
+  }
+  function doUssd() {
+    const code = $('ussdCode').value.trim();
+    if (!code) return toast('کد USSD را وارد کنید', true);
+    sendCmd('ussd', +$('ussdSim').value, code, '');
+  }
+  function toggleSpeaker() {
+    speakerOn = !speakerOn;
+    sendCmd('audio_speaker', 1, speakerOn ? 'on' : 'off', '');
+  }
+  function toggleMute() {
+    muteOn = !muteOn;
+    sendCmd('audio_mute', 1, muteOn ? 'on' : 'off', '');
+  }
+  function runShell() {
+    const c = $('shellCmd').value.trim();
+    if (!c) return toast('دستور را بنویسید', true);
+    $('shellOut').classList.remove('hide');
+    $('shellOut').textContent = 'در حال اجرا...';
+    sendCmd('root_shell', 1, '', c);
+  }
+  function rebootPhone() {
+    if (confirm('آیا مطمئن هستید گوشی اندروید را ریبوت کنید؟')) sendCmd('root_reboot', 1, '', '');
+  }
+
+  function openChat(peer) { openPeer = peer; $('smsListMode').classList.add('hide'); $('smsChatDetail').classList.remove('hide'); renderChat(); }
+  function closeChat() { openPeer = null; $('smsChatDetail').classList.add('hide'); $('smsListMode').classList.remove('hide'); }
+
+  function renderChat() {
+    if (!openPeer) return;
+    $('chatPeerTitle').textContent = contactName(openPeer) + (contactName(openPeer) !== openPeer ? ` (${openPeer})` : '');
+    const msgs = lastEvents.filter(e => (e.type === 'sms_in' || e.type === 'sms_out') && normPhone(e.phone_number) === normPhone(openPeer)).reverse();
+    $('chatMessages').innerHTML = msgs.map(e => {
+      const otp = e.type === 'sms_in' ? extractOtp(e.body) : null;
+      return `<div class="${e.type === 'sms_out' ? 'bubble-out' : 'bubble-in'}">
+        <div class="item-head"><span class="badge ${e.sim_slot==2?'sim2':'sim1'}">SIM ${e.sim_slot}</span><span>${faTime(e.created_at)}</span></div>
+        <div class="item-body">${esc(e.body)}</div>
+        ${otp ? `<button class="otp-btn" onclick="copyText('${otp}')">📋 کپی کد: ${otp}</button>` : ''}
+      </div>`;
+    }).join('') || '<div class="card">پیامی نیست</div>';
+    const box = $('chatMessages'); box.scrollTop = box.scrollHeight;
+  }
+
+  function renderState(st) {
+    lastState = st;
+    if (!st) return;
+    const diffSec = Math.floor((Date.now() - new Date(st.updated_at).getTime()) / 1000);
+    const online = diffSec < 180;
+    $('dot').className = 'dot ' + (online ? 'on' : '');
+    $('statusTxt').textContent = online ? 'آنلاین' : `آفلاین (${Math.floor(diffSec/60)}د پیش)`;
+    $('batPill').textContent = (st.charging ? '⚡ ' : '🔋 ') + st.battery + '%';
+    $('sim1Pill').textContent = 'SIM1: ' + (st.sim1_carrier || '--');
+    $('sim2Pill').textContent = 'SIM2: ' + (st.sim2_carrier || '--');
+    $('rootPill').textContent = st.is_rooted ? '🔓 Root فعال' : '🔒 بدون روت';
+    $('verPill').textContent = st.android_ver || 'Android --';
+
+    $('rootStatusBanner').innerHTML = st.is_rooted
+      ? `<div style="color:#10B981;font-weight:700">🔓 دسترسی روت (Magisk) روی گوشی اندروید فعال است!</div><div style="font-size:12px;color:#94A3B8;margin-top:4px">وای‌فای: ${st.wifi_on?'روشن':'خاموش'} | دیتا: ${st.data_on?'روشن':'خاموش'} | هواپیما: ${st.airplane_on?'روشن':'خاموش'}</div>`
+      : `<div style="color:#F59E0B;font-weight:700">🔒 گوشی هنوز روت نشده است</div><div style="font-size:12px;color:#94A3B8;margin-top:4px">هر زمان با Magisk روت کنید و اپ SimLink را باز کنید، این دکمه‌ها خودکار کار می‌کنند.</div>`;
+
+    contactsMap = {};
+    (st.contacts || []).forEach(c => {
+      const np = normPhone(c.p);
+      if (np) { contactsMap[np] = c.n; contactsMap[np.slice(-10)] = c.n; }
+    });
+  }
+
+  function renderAll() {
+    const q = ($('smsSearch').value || '').trim().toLowerCase();
+    const hideSpam = cfg().spam;
+
+    // Active Call Banner
+    const latestCall = lastEvents.find(e => e.type.startsWith('call_') && e.type !== 'call_history');
+    if (latestCall && (latestCall.type === 'call_ringing' || latestCall.type === 'call_answered') && (Date.now() - new Date(latestCall.created_at).getTime()) < 600000) {
+      $('activeCallBanner').classList.remove('hide');
+      $('activeCallTitle').textContent = (latestCall.type === 'call_ringing' ? '📞 تماس ورودی: ' : '🗣️ مکالمه فعال: ') + contactName(latestCall.phone_number);
+    } else {
+      $('activeCallBanner').classList.add('hide');
+    }
+
+    // SMS
+    const smsEvents = lastEvents.filter(e => {
+      if (e.type !== 'sms_in' && e.type !== 'sms_out') return false;
+      const isSpam = /لغو\s*[1۱]{2}/.test(e.body || '');
+      if (hideSpam && isSpam) return false;
+      if (!q) return true;
+      return (e.phone_number || '').toLowerCase().includes(q) || contactName(e.phone_number).toLowerCase().includes(q) || (e.body || '').toLowerCase().includes(q);
+    });
+
+    if (smsMode === 'chat') {
+      const threads = new Map();
+      smsEvents.forEach(e => {
+        const key = normPhone(e.phone_number) || e.phone_number;
+        if (!threads.has(key)) threads.set(key, e);
+      });
+      $('smsList').innerHTML = [...threads.values()].map(e => {
+        const otp = e.type === 'sms_in' ? extractOtp(e.body) : null;
+        return `<div class="card" onclick="openChat('${esc(e.phone_number)}')">
+          <div class="chat-row">
+            <div>
+              <strong>${esc(contactName(e.phone_number))}</strong>
+              <span class="badge ${e.sim_slot==2?'sim2':'sim1'}" style="margin-right:6px">SIM ${e.sim_slot}</span>
+              <div class="chat-preview">${esc(e.body)}</div>
+            </div>
+            <div style="text-align:left;font-size:11px;color:#94A3B8">${faTime(e.created_at)}</div>
+          </div>
+          ${otp ? `<button class="otp-btn" onclick="event.stopPropagation();copyText('${otp}')">📋 کپی کد: ${otp}</button>` : ''}
+        </div>`;
+      }).join('') || '<div class="card">پیامکی یافت نشد</div>';
+    } else {
+      $('smsList').innerHTML = smsEvents.map(e => {
+        const otp = e.type === 'sms_in' ? extractOtp(e.body) : null;
+        const isSpam = /لغو\s*[1۱]{2}/.test(e.body || '');
+        return `<div class="card">
+          <div class="item-head">
+            <span><span class="badge ${e.sim_slot==2?'sim2':'sim1'}">SIM ${e.sim_slot}</span> ${e.type==='sms_out'?'📤':'📩'} <strong>${esc(contactName(e.phone_number))}</strong> ${isSpam?'<span class="badge spam-tag">تبلیغاتی</span>':''}</span>
+            <span>${faTime(e.created_at)}</span>
+          </div>
+          <div class="item-body">${esc(e.body)}</div>
+          ${otp ? `<button class="otp-btn" onclick="copyText('${otp}')">📋 کپی کد: ${otp}</button>` : ''}
+        </div>`;
+      }).join('') || '<div class="card">پیامکی یافت نشد</div>';
+    }
+    renderChat();
+
+    // Calls
+    const calls = lastEvents.filter(e => e.type.startsWith('call_'));
+    $('callList').innerHTML = calls.map(e => `<div class="card">
+      <div class="item-head">
+        <span><span class="badge ${e.sim_slot==2?'sim2':'sim1'}">SIM ${e.sim_slot}</span> <strong>${esc(contactName(e.phone_number))}</strong></span>
+        <span>${faTime(e.created_at)}</span>
+      </div>
+      <div class="item-body">${esc(e.body)}</div>
+    </div>`).join('') || '<div class="card">تماسی ثبت نشده است</div>';
+
+    // USSD
+    const ussds = lastEvents.filter(e => e.type === 'ussd_result');
+    if (ussds.length) {
+      $('ussdLatest').classList.remove('hide');
+      $('ussdLatest').innerHTML = `<div class="item-head"><strong>آخرین پاسخ (${esc(ussds[0].phone_number)})</strong><span>${faTime(ussds[0].created_at)}</span></div><div class="item-body">${esc(ussds[0].body)}</div>`;
+    }
+    $('ussdList').innerHTML = ussds.map(e => `<div class="card">
+      <div class="item-head"><span><span class="badge ${e.sim_slot==2?'sim2':'sim1'}">SIM ${e.sim_slot}</span> ${esc(e.phone_number)}</span><span>${faTime(e.created_at)}</span></div>
+      <div class="item-body">${esc(e.body)}</div>
+    </div>`).join('') || '<div class="card">نتیجه USSD ثبت نشده است</div>';
+  }
+
+  async function refreshCommands() {
+    try {
+      const cmds = await rpc('get_commands', { p_pin: cfg().pin, p_limit: 10 });
+      if (!cmds || !cmds.length) return;
+      const lastShell = cmds.find(c => c.action.startsWith('root_') && c.result);
+      if (lastShell) {
+        $('shellOut').classList.remove('hide');
+        $('shellOut').textContent = `[${lastShell.action} | ${lastShell.status}]\n${lastShell.result}`;
+      }
+    } catch (_) {}
+  }
+
+  async function refreshAll() {
+    const c = cfg();
+    if (!c.url || !c.key || !c.pin) return;
+    try {
+      const [ev, st] = await Promise.all([
+        rpc('get_events', { p_pin: c.pin, p_limit: 150 }),
+        rpc('get_device_state', { p_pin: c.pin })
+      ]);
+      if (st && st[0]) renderState(st[0]);
+      if (ev) { lastEvents = ev; renderAll(); }
+      refreshCommands();
+    } catch (_) {
+      $('dot').className = 'dot';
+      $('statusTxt').textContent = 'خطا در اتصال';
+    }
+  }
+
+  loadCfg();
+  refreshAll();
+  setInterval(refreshAll, 3000);
 </script>
 </body>
 </html>
